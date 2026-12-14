@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { fetchWeatherByCity } from '../api/fetchWeatherByCity';
-import type { CurrentWeather, GeocodingResult, SearchRequest } from '../types';
+import type { CompletedWeatherResult, SearchRequest } from '../types';
 
 export function useWeather(searchRequest: SearchRequest | null) {
-  const [location, setLocation] = useState<GeocodingResult | null>(null);
-  const [weather, setWeather] = useState<CurrentWeather | null>(null);
+  const [result, setResult] = useState<CompletedWeatherResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,23 +16,21 @@ export function useWeather(searchRequest: SearchRequest | null) {
     const loadWeather = async () => {
       setIsLoading(true);
       setError(null);
-      setLocation(null);
-      setWeather(null);
+      setResult(null);
 
       try {
-        const result = await fetchWeatherByCity(searchRequest, signal);
+        const response = await fetchWeatherByCity(searchRequest, signal);
 
         if (signal.aborted) {
           return;
         }
 
-        if (result === null) {
+        if (response === null) {
           setError('City not found.');
           return;
         }
 
-        setLocation(result.location);
-        setWeather(result.weather);
+        setResult({ ...response, request: searchRequest, fetchedAt: Date.now() });
       } catch {
         if (!signal.aborted) {
           setError('Unable to load weather data. Please try again.');
@@ -50,5 +47,5 @@ export function useWeather(searchRequest: SearchRequest | null) {
     return () => controller.abort();
   }, [searchRequest]);
 
-  return { location, weather, isLoading, error };
+  return { result, isLoading, error };
 }

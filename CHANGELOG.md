@@ -149,3 +149,41 @@
 **2026-12-14 — Verification:** Extracted fetchWeatherByCity with signal.throwIfAborted between requests. The hook retains its cancellation guards. Equivalent concise cleanup and null-request return keep the hook within the line limit. Lint and formatting now pass without warnings; the existing test and build passed after extraction. Live network scenarios remain unverified. No commit created.
 
 **2026-12-14 — Browser verification:** The student reported that the requested checks work: weather display in Metric and Imperial, an unknown city, and a network error. These are student-reported results; rapid-search cancellation and unmount behavior have not been independently verified.
+
+## 2026-12-14 — Saved locations state management
+
+- **Did:** Recorded the student's useReducer choice before implementing the saved collection.
+- **Options considered:** useState with pure update functions versus useReducer with a discriminated action union. Criteria: add/remove/refetch operations, independent item lifecycles, immutable updates, and isolated testing. Reading offered: docs/hooks.md (useState/useReducer) and docs/TASK.md; the student reported these local files were inaccessible to them.
+- **Decision & justification:** Student's explanation (translated): "I choose useReducer because of the number of operations, independent item statuses, and centralized testing of state transitions." Side effects remain outside the reducer. Cached temperatures use Celsius; Fahrenheit search results will be converted, and saved-item refreshes will request metric data while retaining each item's chosen display units.
+- **Concepts explained:** The SavedLocation model is fixed by the task; reducer purity requires time generation and network work to occur outside it.
+- **TODO:** Supply the exact model, define action payloads and duplicate identity behavior, and implement the student's pure reducer. Saved-item effects, persistence, tests, and previously unresolved decisions remain pending.
+
+## 2026-12-14 — Saved locations reducer
+
+- **Did:** Saved the student's SavedLocation model, SavedWeather alias, action union, and pure reducer. Lint, formatting, the existing smoke test, and build passed. No reducer behavior tests have been added or run yet.
+- **Options considered:** Ignore duplicate additions, replace existing records, or allow separate unit-specific records. The student chose identity based on geocoding ID plus units.
+- **Decision & justification:** Student's explanation (translated): "Ignore repeat additions of the same city with the same units, but allow the city with different units. Updating has its own operation. Preserve previous weather during refresh and on failure so the user does not lose the latest successful data." IDs, Celsius conversion, and timestamps are computed outside the reducer.
+- **Concepts explained:** A loading status check alone does not identify a request; cancellation and stale response guards remain necessary, including deletion followed by re-addition of the same ID.
+- **TODO:** Implement the student's proposed reducer behavior tests and connect useReducer, add/remove UI, temperature conversion, and per-item refresh effects. Persistence and previously unresolved decisions remain pending. No commit created.
+
+## 2026-12-14 — Save and remove locations UI
+
+- **Did:** Recorded the student's component and conversion plan before applying their supplied code.
+- **Options considered:** Extract SavedLocations and WeatherResult components and a pure createSavedLocation helper to separate rendering and conversion from App. Bind saved units to the completed request rather than live form values.
+- **Decision & justification:** The student chose component extraction to keep App compact, Celsius storage without intermediate rounding, and timestamps passed into the pure helper. completedRequest identity prevents saving stale results under a new request's units; fetchedAt records receipt time rather than Save time. Duplicate protection remains in the reducer and disables the Save button.
+- **Concepts explained:** Display rounding does not change stored temperature; completed request identity associates the result with its original units.
+- **TODO:** Apply and check the supplied implementation, including function length limits. Per-item refresh, persistence, and behavior tests remain pending.
+
+**2026-12-14 — Verification:** Applied the student's helper, SavedLocations and WeatherResult components, App wiring, and completed-request metadata. Kept semantic output for loading. The existing smoke test and build pass. Lint reports function length warnings: App 53 lines and useWeather 57 lines, against a limit of 50. Save/remove and unit conversion behavior have not been verified in the browser. No commit created.
+
+## 2026-12-14 — Atomic completed weather result
+
+- **Did:** Recorded the student's CompletedWeatherResult model before refactoring.
+- **Options considered:** Combine related success data into one state versus extracting another hook while retaining separate states. Criteria: atomic updates, model consistency, and architectural complexity.
+- **Decision & justification:** The student chose one result containing location, weather, request, and fetchedAt because these values describe the same completed request and should never change independently. Loading and error remain separate. Request identity and AbortSignal guards remain unchanged.
+- **Concepts explained:** Automatic batching does not itself enforce domain invariants; a combined typed object keeps related success data together.
+- **TODO:** Refactor and verify lint, formatting, tests, and build. Browser Save/Remove scenarios remain pending.
+
+**2026-12-14 — Verification:** Combined success data into CompletedWeatherResult and updated App to use currentResult. The API response local variable was renamed to avoid shadowing; single-expression search/remove callbacks use equivalent concise syntax. Both function length warnings are resolved. Lint, formatting, the existing smoke test, and build pass. Save/Remove browser scenarios remain unverified. No commit created.
+
+**2026-12-14 — Browser verification:** The student confirmed Save/Remove behavior, disabled duplicate saving, re-adding after removal, separate Celsius/Fahrenheit entries, and preservation of result units when the form units change without submission. These results are student-reported. Per-item refresh and persistence are not implemented yet.

@@ -37,3 +37,29 @@ export interface WeatherResult {
   location: GeocodingResult;
   weather: CurrentWeather;
 }
+
+export interface CompletedWeatherResult {
+  location: GeocodingResult;
+  weather: CurrentWeather;
+  request: SearchRequest;
+  fetchedAt: number;
+}
+
+export type Status = 'idle' | 'loading' | 'success' | 'error';
+
+export interface SavedLocation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: Units;
+  weather?: {
+    tempC: number;
+    code: number;
+    fetchedAt: number;
+  };
+  status: Status;
+  error?: string;
+}
+
+export type SavedWeather = NonNullable<SavedLocation['weather']>;
