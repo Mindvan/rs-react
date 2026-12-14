@@ -211,3 +211,11 @@
 - **Decision & justification:** Student chose the useReducer initializer to read saved data on the first render, followed by effect synchronization. The reducer remains the only source of collection state. Read/write and JSON errors are to be handled, and persisted loading entries restored as idle.
 - **Concepts explained:** The initializer must remain free of writes; storage synchronization belongs in an effect.
 - **TODO:** Implement and validate the storage hook behavior, including malformed data and unavailable storage. Tests, Error Boundary, and deployment remain pending.
+
+## 2026-12-14 — Error Boundary recovery behavior
+
+- **Did:** Recorded the student's Error Boundary recovery choice before implementation.
+- **Options considered:** Reset the boundary with a Try again control or require a full page reload. Criteria: recovery from transient failures, repeated failures, and state preservation outside the boundary. Reading: React Error Boundaries linked from docs/README.md.
+- **Decision & justification:** Student chose a reset button. A repeated failure will be caught and logged again. The boundary will wrap App in main.tsx; persisted locations should reload from localStorage after remount.
+- **Concepts explained:** Error boundaries catch render errors, not event-handler errors; the trigger must cause a later render to throw.
+- **TODO:** Implement the boundary and render-trigger button, then verify fallback, logging, reset, and repeat failure. Persistence and tests remain to be verified.

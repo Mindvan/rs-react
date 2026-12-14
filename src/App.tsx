@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { SearchForm } from './SearchForm';
 import { SavedLocations } from './SavedLocations';
+import { ErrorTrigger } from './ErrorTrigger';
 import { WeatherSearchResults } from './WeatherSearchResults';
 import { useWeather } from './hooks/useWeather';
 import { useSavedLocations } from './hooks/useSavedLocations';
@@ -60,6 +61,7 @@ export function App() {
         onRemove={removeLocation}
         onRefresh={refreshLocation}
       />
+      <ErrorTrigger />
     </main>
   );
 }
