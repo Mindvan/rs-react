@@ -9,3 +9,19 @@
 - **TODO:** Decisions about collection state, custom hook boundaries, effects, Error Boundary design, and testing strategy have not been discussed yet — Unresolved (not student's call). Revisit each before its implementation stage.
 
 **2026-12-13 — Note:** The student directly edited the entry's labels and wording. The entry was subsequently translated into English at the student's request.
+
+## 2026-12-13 — Search form state ownership
+
+- **Did:** Recorded the student's component responsibility and state ownership plan. Implementation has not started.
+- **Options considered:** Keep city and units state in App and pass values and handlers to the form, or keep them in SearchForm and submit the values to App. Criteria: which components need draft values versus submitted values, and each component's responsibility. Reading: `docs/hooks.md` → Basic Hooks → Using the State Hook; `docs/TASK.md` → Feature 2.
+- **Decision & justification:** Student's explanation (translated): "I would choose the second option: keep city and units state inside a separate SearchForm component, because only the form needs these values during input. On submission, the data is passed to App, which handles fetching weather, request state, and displaying results. This separates component responsibilities and avoids extra App re-renders on each keystroke."
+- **Concepts explained:** The distinction between draft form values and submitted search values; local state updates do not themselves trigger a parent render.
+- **TODO:** Implement the controlled SearchForm and its submission callback. Discuss fetching effects and cleanup before implementing requests. Previously unresolved decisions remain open.
+
+## 2026-12-13 — SearchForm callback contract
+
+- **Did:** Defined the submission callback contract; implementation is still pending.
+- **Options considered:** The student specified the callback name and parameter types in response to the contract question; alternative signatures were not discussed.
+- **Decision & justification:** Student's explanation (translated): "The callback will be named onSearch. It will accept city as string and units as 'metric' | 'imperial', and return void because the form only passes data to the parent. I will use a union type for units so TypeScript prevents values other than metric and imperial."
+- **Concepts explained:** A void callback contract means the caller does not use a return value; a string literal union restricts allowed values during type checking.
+- **TODO:** Implement SearchForm using the agreed state ownership and callback contract, then review the student's code. Previously unresolved decisions remain open.
