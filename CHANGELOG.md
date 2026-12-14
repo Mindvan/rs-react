@@ -235,3 +235,11 @@
 - **Decision & justification:** The custom hook handles storage read/write failures and avoids rewriting an identical serialized value.
 - **Concepts explained:** Generic storage helpers can be reused while the reducer remains the owner of collection state.
 - **TODO:** Verify tests, coverage, lint, and build. Error Boundary and persistence behavior tests are present; deployment and PR remain.
+
+## 2026-12-15 — Centered dashboard card
+
+- **Did:** Recorded the student's choice to give the dashboard a centered card layout with responsive side spacing.
+- **Options considered:** A centered card with a border and contained width, or a minimal page with more open spacing. Criteria: visual grouping, readability, and mobile width. Reading: `docs/TASK.md` → Feature 2.
+- **Decision & justification:** Student chose the centered card because it groups the form, weather results, and saved cities, improves readability, and stays simple; on mobile it should use the available width with small margins.
+- **Concepts explained:** Responsive width and spacing can be handled with CSS without adding a component library.
+- **TODO:** Apply the CSS Modules styles and check formatting, lint, and build; inspect the result at desktop and narrow screen widths.
