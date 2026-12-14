@@ -6,23 +6,35 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+import { useState } from 'react';
 import { SearchForm } from './SearchForm';
+import type { SearchRequest, Units } from './types';
 import styles from './App.module.css';
 
 export function App() {
+  const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
+
+  const handleSearch = (city: string, units: Units) => {
+    setSearchRequest({ city, units });
+  };
+
   return (
     <main className={styles.container}>
       <h1>Weather Dashboard</h1>
       <section aria-label="Weather search">
-        <SearchForm
-          onSearch={(city, units) => {
-            console.log({ city, units });
-          }}
-        />
+        <SearchForm onSearch={handleSearch} />
       </section>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Weather results</h2>
-        <p>Search for a city to see the weather.</p>
+        {searchRequest ? (
+          <p>
+            Selected city: {searchRequest.city}
+            {' — '}
+            {searchRequest.units}
+          </p>
+        ) : (
+          <p>Search for a city to see the weather.</p>
+        )}
       </section>
     </main>
   );

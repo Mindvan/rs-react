@@ -51,3 +51,55 @@
 - **Decision & justification:** Student's explanation (translated): "I will keep the existing project structure so I do not have to change import paths or touch main.tsx and tests unnecessarily." Styling follows the previously recorded CSS Modules decision.
 - **Concepts explained:** Matching module exports and imports; distinguishing snippets in chat from saved project files.
 - **TODO:** Verify the newly saved layout in the browser; the earlier confirmation preceded these disk changes. Weather fetching and persistence of selected units remain pending. Previously unresolved decisions remain open. No commit created for this step.
+
+**2026-12-14 — Verification:** After the layout files were saved, the student confirmed that the styles and results section appeared in the browser.
+
+## 2026-12-14 — Open-Meteo data source
+
+- **Did:** Recorded the student's API choice and planned sequence of geocoding followed by current weather retrieval. No fetching code implemented yet.
+- **Options considered:** Open-Meteo, another key-free public API, or a small local mock. Criteria: city lookup, weather data, units support, and simulation of loading and errors. Reading: `docs/TASK.md`, Features 3 and 6; `docs/hooks.md`, Basic Hooks, useEffect.
+- **Decision & justification:** Student's explanation (translated): "I choose Open-Meteo because it provides real weather data without an API key or my own backend, supports city search and configurable units. I plan to use Geocoding API for coordinates and Weather Forecast API for current weather, learning sequential asynchronous requests, loading, errors, and cancellation through AbortController in useEffect."
+- **Concepts explained:** Open-Meteo uses temperature_unit=celsius or fahrenheit rather than the application's metric/imperial labels.
+- **TODO:** Define request state and effect cleanup behavior, including stale responses and cancellation. Implement and verify the requests in small steps. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Search effect cancellation
+
+- **Did:** Recorded the student's effect lifecycle plan; fetching implementation remains pending.
+- **Options considered:** AbortController, ignoring stale responses, or combining cancellation with guards. Criteria: network cancellation, stale state updates, new searches, and unmounting. Reading: `docs/hooks.md`, Basic Hooks, useEffect.
+- **Decision & justification:** Student's explanation (translated): "I choose AbortController together with signal.aborted checks to cancel unnecessary requests and prevent stale state updates. Each effect run creates a new controller and passes the same signal to both sequential requests. Cleanup aborts it. Catch, data updates, and loading reset check the signal. A separate ignore flag is unnecessary here. The effect depends on the submitted search request rather than live form values, so requests run only after Search."
+- **Concepts explained:** Cancellation does not undo completed work or state updates; guards protect subsequent updates belonging to an obsolete effect run. An aborted signal cannot be reused for a new search.
+- **TODO:** Define the submitted request state and ensure submitting identical city and units can trigger a new search. Implement the fetch sequence and verify cleanup, loading, and error behavior. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Submitted search request state
+
+- **Did:** Reviewed the student's SearchRequest type and handleSearch snippets. Applying them to project files remains pending.
+- **Options considered:** A nullable request object as the effect dependency versus separate city and units dependencies. Criteria: no request before submission and a new search when identical values are submitted again.
+- **Decision & justification:** Student's explanation (translated): "Use SearchRequest or null, creating a new object on every submission. React compares dependencies with Object.is, so [searchRequest] triggers the effect even for identical values, whereas separate city and units dependencies would not. Move Units into types.ts to avoid duplication between App and SearchForm."
+- **Concepts explained:** Object identity versus primitive dependency comparison; null represents the absence of a submitted request.
+- **TODO:** Apply the submitted request state and shared Units type, then implement fetching using the recorded effect lifecycle. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Display the submitted search
+
+- **Did:** Applied the student's supplied types.ts, SearchForm type import, and App request state snippets. Replaced the console callback with handleSearch and rendered the submitted city and units. Lint, formatting, the existing smoke test, and build passed.
+- **Options considered:** Followed the previously logged nullable request object and shared types decisions.
+- **Decision & justification:** The student chose to display the submitted request temporarily to verify data flow and use searchRequest before introducing useEffect. SearchRequest also lives in types.ts for potential reuse.
+- **Concepts explained:** The console-only behavior came from the old callback still being present on disk; the supplied snippets had not yet been applied.
+- **TODO:** Verify the updated display and submission behavior in the browser. Network fetching remains unimplemented. Previously unresolved decisions remain open.
+
+**2026-12-14 — Verification:** The student confirmed that the submitted request now displays correctly in the browser.
+
+## 2026-12-14 — Geocoding function contract
+
+- **Did:** Reviewed the student's proposed GeocodingResult and GeocodingResponse interfaces and searchCity(city, signal) contract. Implementation remains pending.
+- **Options considered:** Return a result or null for no matches, distinguishing an empty search from a technical failure; select the first match rather than introduce a city selection list.
+- **Decision & justification:** Student's explanation (translated): "No matches is a normal search result, not a technical server error. I want to separate these situations to show appropriate messages. For now, choose the first match without complicating the interface with another list." The proposed function returns Promise<GeocodingResult | null>, throws on server errors, and propagates cancellation to the caller.
+- **Concepts explained:** TypeScript interfaces describe expected data but do not validate JSON at runtime; first-match selection can resolve an ambiguous name to a different city.
+- **TODO:** Implement and verify the geocoding function, including HTTP status checking, empty results, and cancellation. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Save geocoding API function
+
+- **Did:** Saved the student's GeocodingResult and GeocodingResponse interfaces in types.ts and their searchCity implementation in api/geocoding.ts. Only formatting was adjusted. Lint, formatting, the existing smoke test (1 test), and build passed. No network request was executed.
+- **Options considered:** Followed the agreed geocoding contract. The student placed API code in a separate module and left error handling to the calling effect instead of catching errors locally.
+- **Decision & justification:** Student's explanation (translated): "Separate API work from React component logic. Error handling, cancellation, and loading state belong to the calling useEffect." The student explicitly limited this step to saving the types and function and running project checks.
+- **Concepts explained:** Successful project checks confirm type and import compatibility but do not verify the API function's runtime behavior; existing tests do not exercise geocoding.
+- **TODO:** Connect geocoding in a later step and verify success, no matches, HTTP errors, and cancellation. Runtime JSON validation remains absent as acknowledged by the student. Forecast fetching and previously unresolved decisions remain pending.

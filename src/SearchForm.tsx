@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import type { Units } from './types';
 import styles from './SearchForm.module.css';
-
-type Units = 'metric' | 'imperial';
 
 interface SearchFormProps {
   onSearch: (city: string, units: Units) => void;
