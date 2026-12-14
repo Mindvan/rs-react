@@ -129,3 +129,23 @@
 - **Decision & justification:** Student's explanation (translated): "Components should not depend on the external API's original field names. Errors should propagate to the caller." The student explicitly deferred hook integration, weather descriptions, and runtime JSON validation.
 - **Concepts explained:** The function maps application units to Celsius or Fahrenheit request parameters and returns the temperature unit from the API response.
 - **TODO:** Connect the sequential weather request using the same AbortSignal and verify both unit systems, errors, and cancellation. The UI still shows coordinates. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Connect current weather to the interface
+
+- **Did:** Applied the student's attached useWeather and App implementation, replacing useGeocoding. Retained semantic output for loading to satisfy the accessibility rule. The existing test and build passed; lint reports function length warnings for useWeather (65 lines) and its effect (56 lines).
+- **Options considered:** Followed the student's sequential request design and renamed the hook to reflect its expanded responsibility.
+- **Decision & justification:** The student chose to publish location only after weather succeeds, preventing partial results after a forecast failure. Both calls share an AbortSignal; cancellation guards protect updates after each request. Weather codes remain numeric for now.
+- **Concepts explained:** Successful compilation does not verify network behavior. The expanded hook exceeds the configured 50-line function limit.
+- **TODO:** Resolve function length warnings through decomposition. Verify both unit systems, errors, repeat searches, and cancellation in the running app. Runtime JSON validation, weather descriptions, and previously unresolved decisions remain pending. No commit created.
+
+## 2026-12-14 — Separate weather request orchestration
+
+- **Did:** Recorded the student's fetchWeatherByCity contract before refactoring.
+- **Options considered:** Extract the sequential requests versus extract loading together with state setters. Criteria: React independence, reuse, and separate network and hook tests.
+- **Decision & justification:** The student chose fetchWeatherByCity to retrieve and combine data independently of React, returning WeatherResult or null and propagating errors. useWeather retains state, cleanup, and cancellation guards. No state setters are passed to the API helper, and lint rules remain unchanged.
+- **Concepts explained:** Extracting requests does not remove the need to guard hook updates after cancellation.
+- **TODO:** Verify lint limits and regression checks after extraction. Network scenarios and previously unresolved decisions remain pending.
+
+**2026-12-14 — Verification:** Extracted fetchWeatherByCity with signal.throwIfAborted between requests. The hook retains its cancellation guards. Equivalent concise cleanup and null-request return keep the hook within the line limit. Lint and formatting now pass without warnings; the existing test and build passed after extraction. Live network scenarios remain unverified. No commit created.
+
+**2026-12-14 — Browser verification:** The student reported that the requested checks work: weather display in Metric and Imperial, an unknown city, and a network error. These are student-reported results; rapid-search cancellation and unmount behavior have not been independently verified.

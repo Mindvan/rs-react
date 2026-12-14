@@ -32,3 +32,8 @@ export interface CurrentWeather {
   weatherCode: number;
   temperatureUnit: string;
 }
+
+export interface WeatherResult {
+  location: GeocodingResult;
+  weather: CurrentWeather;
+}

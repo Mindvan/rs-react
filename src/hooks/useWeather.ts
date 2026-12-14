@@ -1,33 +1,27 @@
 import { useEffect, useState } from 'react';
-import { searchCity } from '../api/geocoding';
-import type { GeocodingResult, SearchRequest } from '../types';
+import { fetchWeatherByCity } from '../api/fetchWeatherByCity';
+import type { CurrentWeather, GeocodingResult, SearchRequest } from '../types';
 
-interface GeocodingState {
-  location: GeocodingResult | null;
-  isLoading: boolean;
-  error: string | null;
-}
-
-export function useGeocoding(searchRequest: SearchRequest | null): GeocodingState {
+export function useWeather(searchRequest: SearchRequest | null) {
   const [location, setLocation] = useState<GeocodingResult | null>(null);
+  const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (searchRequest === null) {
-      return;
-    }
+    if (searchRequest === null) return;
 
     const controller = new AbortController();
     const { signal } = controller;
 
-    const loadLocation = async () => {
+    const loadWeather = async () => {
       setIsLoading(true);
       setError(null);
       setLocation(null);
+      setWeather(null);
 
       try {
-        const result = await searchCity(searchRequest.city, signal);
+        const result = await fetchWeatherByCity(searchRequest, signal);
 
         if (signal.aborted) {
           return;
@@ -38,10 +32,11 @@ export function useGeocoding(searchRequest: SearchRequest | null): GeocodingStat
           return;
         }
 
-        setLocation(result);
+        setLocation(result.location);
+        setWeather(result.weather);
       } catch {
         if (!signal.aborted) {
-          setError('Unable to find the city. Please try again.');
+          setError('Unable to load weather data. Please try again.');
         }
       } finally {
         if (!signal.aborted) {
@@ -50,10 +45,10 @@ export function useGeocoding(searchRequest: SearchRequest | null): GeocodingStat
       }
     };
 
-    void loadLocation();
+    void loadWeather();
 
     return () => controller.abort();
   }, [searchRequest]);
 
-  return { location, isLoading, error };
+  return { location, weather, isLoading, error };
 }

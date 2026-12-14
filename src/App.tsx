@@ -7,14 +7,15 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 import { useState } from 'react';
-import { useGeocoding } from './hooks/useGeocoding';
 import { SearchForm } from './SearchForm';
+import { useWeather } from './hooks/useWeather';
 import type { SearchRequest, Units } from './types';
 import styles from './App.module.css';
 
 export function App() {
   const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
-  const { location, isLoading, error } = useGeocoding(searchRequest);
+
+  const { location, weather, isLoading, error } = useWeather(searchRequest);
 
   const handleSearch = (city: string, units: Units) => {
     setSearchRequest({ city, units });
@@ -23,19 +24,27 @@ export function App() {
   return (
     <main className={styles.container}>
       <h1>Weather Dashboard</h1>
+
       <section aria-label="Weather search">
         <SearchForm onSearch={handleSearch} />
       </section>
+
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Weather results</h2>
+
         {!searchRequest && <p>Search for a city to see the weather.</p>}
+
         {isLoading && <output>Loading...</output>}
+
         {error && <p role="alert">{error}</p>}
-        {location && (
+
+        {location && weather && (
           <div>
             <h3>{location.name}</h3>
-            <p>Latitude: {location.latitude}</p>
-            <p>Longitude: {location.longitude}</p>
+            <p>
+              Temperature: {weather.temperature} {weather.temperatureUnit}
+            </p>
+            <p>Weather code: {weather.weatherCode}</p>
           </div>
         )}
       </section>
