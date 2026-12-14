@@ -1,24 +1,18 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { fetchCurrentWeather } from '../api/weather';
 import { savedLocationsReducer } from '../reducers/savedLocationsReducer';
+import { readLocalStorage, useLocalStorage } from './useLocalStorage';
 import type { SavedLocation } from '../types';
 
 const STORAGE_KEY = 'weather-dashboard-saved-locations';
 
 function initializeSavedLocations(): SavedLocation[] {
-  try {
-    const storedLocations = localStorage.getItem(STORAGE_KEY);
-    if (!storedLocations) return [];
+  const storedLocations = readLocalStorage<unknown>(STORAGE_KEY, []);
+  if (!Array.isArray(storedLocations)) return [];
 
-    const parsedLocations: unknown = JSON.parse(storedLocations);
-    if (!Array.isArray(parsedLocations)) return [];
-
-    return parsedLocations.map((location) =>
-      location.status === 'loading' ? { ...location, status: 'idle' } : location,
-    );
-  } catch {
-    return [];
-  }
+  return storedLocations.map((location) =>
+    location.status === 'loading' ? { ...location, status: 'idle' } : location,
+  );
 }
 
 async function refreshSavedLocation(
@@ -87,16 +81,7 @@ export function useSavedLocations() {
     void refreshSavedLocation(location, controller, controllersRef.current, dispatch);
   };
 
-  useEffect(() => {
-    try {
-      const serializedLocations = JSON.stringify(savedLocations);
-      if (localStorage.getItem(STORAGE_KEY) !== serializedLocations) {
-        localStorage.setItem(STORAGE_KEY, serializedLocations);
-      }
-    } catch {
-      // Storage may be unavailable or full.
-    }
-  }, [savedLocations]);
+  useLocalStorage(STORAGE_KEY, savedLocations);
 
   useEffect(
     () => () => {

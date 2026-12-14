@@ -227,3 +227,11 @@
 - **Decision & justification:** The student verified that a persistent render error is caught again after retry, while disabling the error allows the child UI to return.
 - **Concepts explained:** Error Boundary state resets on retry and React remounts/render attempts children again.
 - **TODO:** Extract storage synchronization into a reusable useLocalStorage hook, then finish deployment and PR. Some individual components have partial coverage, while aggregate thresholds are met.
+
+## 2026-12-15 — Extract useLocalStorage
+
+- **Did:** Extracted reusable localStorage reading and synchronization into `useLocalStorage.ts`. `useSavedLocations` still owns the reducer as the single collection state and uses lazy initialization to restore data and reset loading entries to idle.
+- **Options considered:** Followed the student's choice of lazy initialization plus effect synchronization, without duplicating collection state.
+- **Decision & justification:** The custom hook handles storage read/write failures and avoids rewriting an identical serialized value.
+- **Concepts explained:** Generic storage helpers can be reused while the reducer remains the owner of collection state.
+- **TODO:** Verify tests, coverage, lint, and build. Error Boundary and persistence behavior tests are present; deployment and PR remain.
