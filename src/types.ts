@@ -16,3 +16,19 @@ export interface GeocodingResult {
 export interface GeocodingResponse {
   results?: GeocodingResult[];
 }
+
+export interface CurrentWeatherResponse {
+  current: {
+    temperature_2m: number;
+    weather_code: number;
+  };
+  current_units: {
+    temperature_2m: string;
+  };
+}
+
+export interface CurrentWeather {
+  temperature: number;
+  weatherCode: number;
+  temperatureUnit: string;
+}

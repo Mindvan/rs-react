@@ -121,3 +121,11 @@
 - **TODO:** Verify extraction and lint limits. Runtime geocoding scenarios, forecast fetching, and previously unresolved decisions remain pending.
 
 **2026-12-14 — Verification:** Extracted the existing logic into useGeocoding and used the student's return contract in App. Cleanup uses an equivalent concise arrow function. Lint is now free of warnings; formatting, the existing smoke test, and build passed. Browser and network scenarios remain unverified. No commit created.
+
+## 2026-12-14 — Current weather API helper
+
+- **Did:** Saved the student's CurrentWeatherResponse and CurrentWeather types and fetchCurrentWeather function. Lint, formatting, the existing smoke test, and build passed. No live weather request was executed.
+- **Options considered:** API response fields versus a normalized application model; local error handling versus propagating failures to the calling hook.
+- **Decision & justification:** Student's explanation (translated): "Components should not depend on the external API's original field names. Errors should propagate to the caller." The student explicitly deferred hook integration, weather descriptions, and runtime JSON validation.
+- **Concepts explained:** The function maps application units to Celsius or Fahrenheit request parameters and returns the temperature unit from the API response.
+- **TODO:** Connect the sequential weather request using the same AbortSignal and verify both unit systems, errors, and cancellation. The UI still shows coordinates. Previously unresolved decisions remain open.
