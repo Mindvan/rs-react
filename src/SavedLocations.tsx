@@ -3,9 +3,10 @@ import type { SavedLocation } from './types';
 interface SavedLocationsProps {
   locations: SavedLocation[];
   onRemove: (id: string) => void;
+  onRefresh: (location: SavedLocation) => void | Promise<void>;
 }
 
-export function SavedLocations({ locations, onRemove }: SavedLocationsProps) {
+export function SavedLocations({ locations, onRemove, onRefresh }: SavedLocationsProps) {
   return (
     <section aria-labelledby="saved-locations-heading">
       <h2 id="saved-locations-heading">Saved cities</h2>
@@ -29,6 +30,17 @@ export function SavedLocations({ locations, onRemove }: SavedLocationsProps) {
                 <p>Weather code: {location.weather.code}</p>
               </>
             )}
+
+            {location.status === 'loading' && <output>Refreshing...</output>}
+            {location.error && <p role="alert">{location.error}</p>}
+
+            <button
+              type="button"
+              onClick={() => void onRefresh(location)}
+              disabled={location.status === 'loading'}
+            >
+              Refresh
+            </button>
 
             <button
               type="button"

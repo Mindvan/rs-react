@@ -187,3 +187,19 @@
 **2026-12-14 — Verification:** Combined success data into CompletedWeatherResult and updated App to use currentResult. The API response local variable was renamed to avoid shadowing; single-expression search/remove callbacks use equivalent concise syntax. Both function length warnings are resolved. Lint, formatting, the existing smoke test, and build pass. Save/Remove browser scenarios remain unverified. No commit created.
 
 **2026-12-14 — Browser verification:** The student confirmed Save/Remove behavior, disabled duplicate saving, re-adding after removal, separate Celsius/Fahrenheit entries, and preservation of result units when the form units change without submission. These results are student-reported. Per-item refresh and persistence are not implemented yet.
+
+## 2026-12-14 — Per-location weather refresh
+
+- **Did:** Started the next feature block, individual refresh for each saved location.
+- **Options considered:** Each location's refresh effect uses its coordinates and requests Celsius for the task's cached tempC field, while the saved units remain the display preference.
+- **Decision & justification:** The student previously chose useReducer with REFRESH_START/SUCCESS/ERROR actions, keeping network effects outside the reducer and preserving cached weather on failure.
+- **Concepts explained:** Per-ID effects and cancellation must handle removal during a request and stale results.
+- **TODO:** Add refresh UI, request lifecycle, cancellation, and validation. Persistence and meaningful behavior tests remain pending.
+
+## 2026-12-14 — Isolate saved location refresh lifecycle
+
+- **Did:** Added useSavedLocations with per-ID AbortControllers. Refreshes run independently, repeated refresh and removal abort the matching request, and unmount aborts all active requests. Added per-location refresh UI and loading/error feedback. Extracted weather search results to its own component to bring App within the lint limit.
+- **Options considered:** The student selected per-ID controllers in a custom hook to protect against stale responses while keeping the reducer pure.
+- **Decision & justification:** Controllers are held in a ref because they do not affect rendering. Refresh requests always use metric units because cached weather is stored in Celsius.
+- **Concepts explained:** Controller identity guards stale replies after a same-ID location is removed and added again.
+- **TODO:** Verify refresh behavior in the browser, including parallel cities, repeat refresh, removal during a request, and re-adding. Persistence and behavior tests remain pending.

@@ -6,19 +6,19 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useReducer, useState } from 'react';
+import { useState } from 'react';
 import { SearchForm } from './SearchForm';
 import { SavedLocations } from './SavedLocations';
-import { WeatherResult } from './WeatherResult';
+import { WeatherSearchResults } from './WeatherSearchResults';
 import { useWeather } from './hooks/useWeather';
-import { savedLocationsReducer } from './reducers/savedLocationsReducer';
+import { useSavedLocations } from './hooks/useSavedLocations';
 import { createSavedLocation } from './utils/createSavedLocation';
 import type { SearchRequest, Units } from './types';
 import styles from './App.module.css';
 
 export function App() {
   const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const { savedLocations, addLocation, removeLocation, refreshLocation } = useSavedLocations();
   const { result, isLoading, error } = useWeather(searchRequest);
 
   const handleSearch = (city: string, units: Units) => setSearchRequest({ city, units });
@@ -35,11 +35,9 @@ export function App() {
 
   const handleSave = () => {
     if (currentLocation) {
-      dispatch({ type: 'ADD_LOCATION', location: currentLocation });
+      addLocation(currentLocation);
     }
   };
-
-  const handleRemove = (id: string) => dispatch({ type: 'REMOVE_LOCATION', id });
 
   return (
     <main className={styles.container}>
@@ -47,21 +45,21 @@ export function App() {
       <section aria-label="Weather search">
         <SearchForm onSearch={handleSearch} />
       </section>
-      <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Weather results</h2>
-        {!searchRequest && <p>Search for a city to see the weather.</p>}
-        {isLoading && <output>Loading...</output>}
-        {error && <p role="alert">{error}</p>}
-        {currentResult && currentLocation && (
-          <WeatherResult
-            location={currentResult.location}
-            weather={currentResult.weather}
-            onSave={handleSave}
-            isSaved={savedLocations.some((item) => item.id === currentLocation.id)}
-          />
+      <WeatherSearchResults
+        searchStarted={searchRequest !== null}
+        isLoading={isLoading}
+        error={error}
+        result={currentResult}
+        onSave={handleSave}
+        isSaved={Boolean(
+          currentLocation && savedLocations.some((item) => item.id === currentLocation.id),
         )}
-      </section>
-      <SavedLocations locations={savedLocations} onRemove={handleRemove} />
+      />
+      <SavedLocations
+        locations={savedLocations}
+        onRemove={removeLocation}
+        onRefresh={refreshLocation}
+      />
     </main>
   );
 }
