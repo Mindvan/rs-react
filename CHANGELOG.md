@@ -25,3 +25,11 @@
 - **Decision & justification:** Student's explanation (translated): "The callback will be named onSearch. It will accept city as string and units as 'metric' | 'imperial', and return void because the form only passes data to the parent. I will use a union type for units so TypeScript prevents values other than metric and imperial."
 - **Concepts explained:** A void callback contract means the caller does not use a return value; a string literal union restricts allowed values during type checking.
 - **TODO:** Implement SearchForm using the agreed state ownership and callback contract, then review the student's code. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Controlled search form
+
+- **Did:** Saved the SearchForm implementation supplied by the student in chat and connected their temporary console callback in App. The form includes controlled city and units inputs and a submit button. Lint, formatting, the existing smoke test, and production build passed. Browser behavior has not been verified.
+- **Options considered:** Followed the previously recorded local state and callback decisions. The student chose a runtime value check instead of a type assertion for the select value.
+- **Decision & justification:** Student's explanation (translated): "Inside the if condition, TypeScript understands that value matches Units. This safely updates state without as Units." The student placed the handler on the form so button and Enter submission share the same logic, with preventDefault to prevent navigation.
+- **Concepts explained:** Controlled inputs, type narrowing, and form submission behavior were reviewed using the student's snippets.
+- **TODO:** Check button and Enter submission in the browser; add a results area and complete the layout. Replace the temporary console callback when implementing search. Feature 2 is not yet complete; previously unresolved decisions remain open.
