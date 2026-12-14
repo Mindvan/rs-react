@@ -219,3 +219,11 @@
 - **Decision & justification:** Student chose a reset button. A repeated failure will be caught and logged again. The boundary will wrap App in main.tsx; persisted locations should reload from localStorage after remount.
 - **Concepts explained:** Error boundaries catch render errors, not event-handler errors; the trigger must cause a later render to throw.
 - **TODO:** Implement the boundary and render-trigger button, then verify fallback, logging, reset, and repeat failure. Persistence and tests remain to be verified.
+
+## 2026-12-15 — Error Boundary tests
+
+- **Did:** Added RTL tests for fallback rendering and logging, successful retry, and repeated failure followed by recovery. Full coverage run passes task thresholds: statements 94.55%, branches 83.67%, functions 93.18%, lines 94.11%.
+- **Options considered:** The tests use a child component that throws during render and userEvent to exercise the Try again control.
+- **Decision & justification:** The student verified that a persistent render error is caught again after retry, while disabling the error allows the child UI to return.
+- **Concepts explained:** Error Boundary state resets on retry and React remounts/render attempts children again.
+- **TODO:** Extract storage synchronization into a reusable useLocalStorage hook, then finish deployment and PR. Some individual components have partial coverage, while aggregate thresholds are met.
