@@ -203,3 +203,11 @@
 - **Decision & justification:** Controllers are held in a ref because they do not affect rendering. Refresh requests always use metric units because cached weather is stored in Celsius.
 - **Concepts explained:** Controller identity guards stale replies after a same-ID location is removed and added again.
 - **TODO:** Verify refresh behavior in the browser, including parallel cities, repeat refresh, removal during a request, and re-adding. Persistence and behavior tests remain pending.
+
+## 2026-12-14 — Persist saved locations
+
+- **Did:** Recorded the student's persistence strategy before implementation.
+- **Options considered:** Lazy initialization from localStorage versus loading through an effect. Criteria: when saved cities appear, extra renders, and risk of writing an empty list before loading completes.
+- **Decision & justification:** Student chose the useReducer initializer to read saved data on the first render, followed by effect synchronization. The reducer remains the only source of collection state. Read/write and JSON errors are to be handled, and persisted loading entries restored as idle.
+- **Concepts explained:** The initializer must remain free of writes; storage synchronization belongs in an effect.
+- **TODO:** Implement and validate the storage hook behavior, including malformed data and unavailable storage. Tests, Error Boundary, and deployment remain pending.

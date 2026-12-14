@@ -3,6 +3,24 @@ import { fetchCurrentWeather } from '../api/weather';
 import { savedLocationsReducer } from '../reducers/savedLocationsReducer';
 import type { SavedLocation } from '../types';
 
+const STORAGE_KEY = 'weather-dashboard-saved-locations';
+
+function initializeSavedLocations(): SavedLocation[] {
+  try {
+    const storedLocations = localStorage.getItem(STORAGE_KEY);
+    if (!storedLocations) return [];
+
+    const parsedLocations: unknown = JSON.parse(storedLocations);
+    if (!Array.isArray(parsedLocations)) return [];
+
+    return parsedLocations.map((location) =>
+      location.status === 'loading' ? { ...location, status: 'idle' } : location,
+    );
+  } catch {
+    return [];
+  }
+}
+
 async function refreshSavedLocation(
   location: SavedLocation,
   controller: AbortController,
@@ -44,7 +62,11 @@ async function refreshSavedLocation(
 }
 
 export function useSavedLocations() {
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [savedLocations, dispatch] = useReducer(
+    savedLocationsReducer,
+    [],
+    initializeSavedLocations,
+  );
   const controllersRef = useRef(new Map<string, AbortController>());
 
   const addLocation = (location: SavedLocation) => {
@@ -64,6 +86,17 @@ export function useSavedLocations() {
     dispatch({ type: 'REFRESH_START', id: location.id });
     void refreshSavedLocation(location, controller, controllersRef.current, dispatch);
   };
+
+  useEffect(() => {
+    try {
+      const serializedLocations = JSON.stringify(savedLocations);
+      if (localStorage.getItem(STORAGE_KEY) !== serializedLocations) {
+        localStorage.setItem(STORAGE_KEY, serializedLocations);
+      }
+    } catch {
+      // Storage may be unavailable or full.
+    }
+  }, [savedLocations]);
 
   useEffect(
     () => () => {
