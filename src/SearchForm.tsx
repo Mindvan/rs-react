@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import styles from './SearchForm.module.css';
 
 type Units = 'metric' | 'imperial';
 
@@ -16,7 +17,7 @@ export function SearchForm({ onSearch }: SearchFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit}>
       <label htmlFor="city">City</label>
       <input
         id="city"
@@ -25,21 +26,23 @@ export function SearchForm({ onSearch }: SearchFormProps) {
         onChange={(event) => setCity(event.target.value)}
         placeholder="Enter city name"
       />
-      <label htmlFor="units">Units</label>
-      <select
-        id="units"
-        value={units}
-        onChange={(event) => {
-          const value = event.target.value;
-          if (value === 'metric' || value === 'imperial') {
-            setUnits(value);
-          }
-        }}
-      >
-        <option value="metric">Metric (°C)</option>
-        <option value="imperial">Imperial (°F)</option>
-      </select>
-      <button type="submit">Search</button>
+      <div className={styles.actions}>
+        <label htmlFor="units">Units</label>
+        <select
+          id="units"
+          value={units}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value === 'metric' || value === 'imperial') {
+              setUnits(value);
+            }
+          }}
+        >
+          <option value="metric">Metric (°C)</option>
+          <option value="imperial">Imperial (°F)</option>
+        </select>
+        <button type="submit">Search</button>
+      </div>
     </form>
   );
 }

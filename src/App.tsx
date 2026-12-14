@@ -7,21 +7,23 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 import { SearchForm } from './SearchForm';
+import styles from './App.module.css';
 
 export function App() {
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <SearchForm
-        onSearch={(city, units) => {
-          console.log({ city, units });
-        }}
-      />
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className={styles.container}>
+      <h1>Weather Dashboard</h1>
+      <section aria-label="Weather search">
+        <SearchForm
+          onSearch={(city, units) => {
+            console.log({ city, units });
+          }}
+        />
+      </section>
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Weather results</h2>
+        <p>Search for a city to see the weather.</p>
+      </section>
     </main>
   );
 }

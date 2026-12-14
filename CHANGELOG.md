@@ -33,3 +33,21 @@
 - **Decision & justification:** Student's explanation (translated): "Inside the if condition, TypeScript understands that value matches Units. This safely updates state without as Units." The student placed the handler on the form so button and Enter submission share the same logic, with preventDefault to prevent navigation.
 - **Concepts explained:** Controlled inputs, type narrowing, and form submission behavior were reviewed using the student's snippets.
 - **TODO:** Check button and Enter submission in the browser; add a results area and complete the layout. Replace the temporary console callback when implementing search. Feature 2 is not yet complete; previously unresolved decisions remain open.
+
+**2026-12-14 — Verification:** The student confirmed browser checks: Search and Enter submit the current city and units to the console callback, switching to Imperial updates the submitted units, and submission does not reload the page. These results are student-reported. The results area and layout remain unfinished.
+
+## 2026-12-14 — Component styles with CSS Modules
+
+- **Did:** Recorded the student's CSS Modules choice and reviewed their proposed results section and form spacing snippets. Applying and verifying these snippets is still pending.
+- **Options considered:** The student proposed CSS Modules; alternative styling approaches were not discussed. The proposal was checked against the plain CSS requirement in `docs/TASK.md`.
+- **Decision & justification:** Student's explanation (translated): "I chose CSS Modules to isolate each component's styles, avoid CSS class name conflicts, and keep the project easy to maintain without additional libraries."
+- **Concepts explained:** CSS Modules are compatible with plain CSS; moving SearchForm requires matching import paths, and changing App to a default export requires updating its consumers.
+- **TODO:** Apply the student's layout and styles, keep exports and imports consistent, and verify the result. No commit requested at this step. Previously unresolved decisions remain open.
+
+## 2026-12-14 — Apply search and results layout
+
+- **Did:** Applied the student's supplied App markup and CSS Modules, including the results placeholder and form spacing. Lint, the existing smoke test, and production build passed.
+- **Options considered:** Moving SearchForm and changing App to a default export versus retaining the existing file paths and named export.
+- **Decision & justification:** Student's explanation (translated): "I will keep the existing project structure so I do not have to change import paths or touch main.tsx and tests unnecessarily." Styling follows the previously recorded CSS Modules decision.
+- **Concepts explained:** Matching module exports and imports; distinguishing snippets in chat from saved project files.
+- **TODO:** Verify the newly saved layout in the browser; the earlier confirmation preceded these disk changes. Weather fetching and persistence of selected units remain pending. Previously unresolved decisions remain open. No commit created for this step.
