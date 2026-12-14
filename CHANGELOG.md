@@ -243,3 +243,41 @@
 - **Decision & justification:** Student chose the centered card because it groups the form, weather results, and saved cities, improves readability, and stays simple; on mobile it should use the available width with small margins.
 - **Concepts explained:** Responsive width and spacing can be handled with CSS without adding a component library.
 - **TODO:** Apply the CSS Modules styles and check formatting, lint, and build; inspect the result at desktop and narrow screen widths.
+
+## 2026-12-15 — Per-city refresh effects
+
+- **Did:** Recorded the student's choice to move each saved city's refresh request into that city's component effect.
+- **Options considered:** A per-city component effect versus coordinating refresh jobs in a shared list. Criteria: request independence, repeated refresh, and cleanup on removal/unmount. Reading: `docs/hooks.md` → `useEffect`; `docs/TASK.md` → Feature 6.
+- **Decision & justification:** Student chose a separate component per saved city because its own effect and `AbortController` isolate refreshes, allow one city to refresh without interrupting others, and clean up when the row unmounts.
+- **Concepts explained:** Each keyed row has its own effect lifecycle; abort checks guard state updates after cleanup.
+- **TODO:** Move request execution into the row effect, preserve reducer transitions and stale-response protection, then run tests, lint, formatting, and build.
+
+**2026-12-15 — Verification:** Added the student-provided `SavedLocationItem` and made `SavedLocations` render one keyed item component per city. Refresh behavior is unchanged in this decomposition step. Formatting, lint, all 48 tests, and the production build pass. Next, move each row's refresh request into its own `useEffect`.
+
+**2026-12-15 — Note:** Student asked the assistant to write the implementation for them; declined and continued coaching.
+
+**2026-12-15 — Verification:** Added the student's supplied `useLocationRefresh` hook to `src/hooks/useLocationRefresh.ts`. Formatting, lint, and production build pass. The hook is not yet connected to `SavedLocationItem` or `useSavedLocations`, and its behavior tests have not been moved or run.
+
+**2026-12-15 — Note:** Student asked the assistant to complete the remaining feature wiring; declined to author the multi-file implementation and continued coaching with the next small code step.
+
+**2026-12-15 — Note:** Student again asked the assistant to implement the saved-location hook wiring; declined and continued coaching.
+
+**2026-12-15 — Note:** Student asked the assistant to complete all remaining Feature 6 wiring; declined to author the implementation and continued with incremental coaching.
+
+## 2026-12-15 — Split save-result logic and saved weather display
+
+- **Did:** Recorded the student's plan to extract save-result derivation into `useSaveWeatherResult` and saved weather rendering into `SavedLocationWeather` to meet function-length limits.
+- **Options considered:** In `App`, extract derived save state into a hook or move the results/list JSX into a child component. In `SavedLocationItem`, extract weather display or extract actions/status. Criteria: clear responsibilities and preserving existing component props. Reading: `docs/TASK.md` → component decomposition; existing `WeatherResult`, `WeatherSearchResults`, and `SavedLocations` components.
+- **Decision & justification:** Student chose `useSaveWeatherResult` because App should compose components and hooks without owning result conversion/save details, and `SavedLocationWeather` because weather presentation is a separate responsibility like `WeatherResult`. Existing props, Feature 5, and Feature 6 behavior will remain unchanged.
+- **Concepts explained:** Derived view data can be isolated from presentation while preserving component contracts.
+- **TODO:** Implement the two extractions, then verify formatting, lint, tests, and build.
+
+## 2026-12-15 — Extract per-city refresh effect
+
+- **Did:** Recorded the student's choice to extract refresh request lifecycle into `useLocationRefresh`; implementation has not started.
+- **Options considered:** Keep the effect in `SavedLocationItem` or extract it into a custom hook. Criteria: component size, separation of network logic, and independent testing. Reading: `docs/hooks.md` → Custom Hooks; `docs/TASK.md` → Feature 6.
+- **Decision & justification:** Student chose a dedicated `useLocationRefresh` hook instead of embedding the effect directly in `SavedLocationItem` to keep UI components compact, isolate network logic, and simplify independent testing.
+- **Concepts explained:** Each hook call has independent state and effect lifecycle; it reuses logic rather than sharing state.
+- **TODO:** Implement the hook, pass reducer callbacks through the item and list components, move network behavior tests to the hook tests, and run the full checks.
+
+**2026-12-15 — Verification:** Consolidated duplicate `App` copies, added the selected `useSaveWeatherResult` hook, and connected `SavedLocationWeather` to the item component. The per-city refresh callbacks and storage hook remain connected. Lint, formatting, 54 tests, production build, and coverage all pass. Coverage: statements 95%, branches 82.97%, functions 96.22%, lines 95.23%.
