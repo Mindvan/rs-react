@@ -7,12 +7,14 @@
  * you go, and record each decision in CHANGELOG.md.
  */
 import { useState } from 'react';
+import { useGeocoding } from './hooks/useGeocoding';
 import { SearchForm } from './SearchForm';
 import type { SearchRequest, Units } from './types';
 import styles from './App.module.css';
 
 export function App() {
   const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
+  const { location, isLoading, error } = useGeocoding(searchRequest);
 
   const handleSearch = (city: string, units: Units) => {
     setSearchRequest({ city, units });
@@ -26,14 +28,15 @@ export function App() {
       </section>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Weather results</h2>
-        {searchRequest ? (
-          <p>
-            Selected city: {searchRequest.city}
-            {' — '}
-            {searchRequest.units}
-          </p>
-        ) : (
-          <p>Search for a city to see the weather.</p>
+        {!searchRequest && <p>Search for a city to see the weather.</p>}
+        {isLoading && <output>Loading...</output>}
+        {error && <p role="alert">{error}</p>}
+        {location && (
+          <div>
+            <h3>{location.name}</h3>
+            <p>Latitude: {location.latitude}</p>
+            <p>Longitude: {location.longitude}</p>
+          </div>
         )}
       </section>
     </main>

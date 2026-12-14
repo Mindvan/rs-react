@@ -103,3 +103,21 @@
 - **Decision & justification:** Student's explanation (translated): "Separate API work from React component logic. Error handling, cancellation, and loading state belong to the calling useEffect." The student explicitly limited this step to saving the types and function and running project checks.
 - **Concepts explained:** Successful project checks confirm type and import compatibility but do not verify the API function's runtime behavior; existing tests do not exercise geocoding.
 - **TODO:** Connect geocoding in a later step and verify success, no matches, HTTP errors, and cancellation. Runtime JSON validation remains absent as acknowledged by the student. Forecast fetching and previously unresolved decisions remain pending.
+
+## 2026-12-14 — Connect geocoding effect
+
+- **Did:** Applied the student's App state, effect, and result rendering. Replaced the loading paragraph with semantic output as required by the accessibility linter. The existing smoke test and build passed; lint reported an App function length warning. Runtime scenarios have not been verified.
+- **Options considered:** Followed the recorded cancellation and submitted request decisions. The student chose to clear the previous location on each new search and keep messages in English.
+- **Decision & justification:** Student's explanation (translated): "Checks of signal.aborted protect data, error, and loading updates. finally executes even after return in try. Each submission is a new search, so repeating geocoding when only units change is acceptable for now."
+- **Concepts explained:** void discards a Promise; try/catch handles its asynchronous errors. The configured accessibility rule prefers output for status messages.
+- **TODO:** Resolve the function length warning after choosing a decomposition, and verify success, no matches, network failures, and cancellation. Forecast fetching and previously unresolved decisions remain pending.
+
+## 2026-12-14 — Extract useGeocoding
+
+- **Did:** Recorded the student's decision to extract the existing state and effect into useGeocoding with a SearchRequest | null input and location, isLoading, and error output.
+- **Options considered:** A custom hook versus a component owning search state and rendering. Criteria: responsibility, reuse, testing, and independence from JSX. Reading: `docs/hooks.md`, Custom Hooks.
+- **Decision & justification:** Student's explanation (translated): "I choose a custom hook not only for the 50-line limit, but to separate data fetching from rendering and make testing easier." App keeps the submitted request and composition; SearchForm owns draft fields; searchCity handles the API call. Existing cancellation and error behavior must remain unchanged.
+- **Concepts explained:** Custom hooks reuse stateful logic, not shared state; each call has its own state and effect lifecycle.
+- **TODO:** Verify extraction and lint limits. Runtime geocoding scenarios, forecast fetching, and previously unresolved decisions remain pending.
+
+**2026-12-14 — Verification:** Extracted the existing logic into useGeocoding and used the student's return contract in App. Cleanup uses an equivalent concise arrow function. Lint is now free of warnings; formatting, the existing smoke test, and build passed. Browser and network scenarios remain unverified. No commit created.
